@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سامانه چیدمان صندلی آزمون</title>
+<meta name="description" content="سامانهٔ فارسی مدیریت چیدمان صندلی آزمون: اسامی واقعی، چند آزمون، قفل صندلی، شافل عادی و شطرنجی و ستونی، جلوگیری از تکرار همسایه، خروجی HTML و PDF. Exam seating planner.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#12262b;--mut:#4d666c;--line:rgba(20,70,70,.18);--acc:#0b7a6e;--acc2:#0e9f8a;--gold:#c98a12;--bad:#b3261e;--glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.84);--shadow:0 10px 30px rgba(10,60,60,.14)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ink:#e7f2ef;--mut:#a9c2bd;--line:rgba(190,230,220,.2);--acc:#35c4ae;--acc2:#57d8c2;--bad:#ff9a90;--glass:rgba(18,38,40,.66);--glass2:rgba(24,48,50,.88);--shadow:0 10px 30px rgba(0,0,0,.4)}}
+:root[data-theme=dark]{color-scheme:dark;--ink:#e7f2ef;--mut:#a9c2bd;--line:rgba(190,230,220,.2);--acc:#35c4ae;--acc2:#57d8c2;--bad:#ff9a90;--glass:rgba(18,38,40,.66);--glass2:rgba(24,48,50,.88);--shadow:0 10px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.85 Vazirmatn,Tahoma,sans-serif;background:linear-gradient(150deg,#dff3ec 0%,#e8f0fb 45%,#f7ecd4 100%);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=dark] body{background:linear-gradient(150deg,#0b1d20,#10242e 55%,#1d1a10)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body{background:linear-gradient(150deg,#0b1d20,#10242e 55%,#1d1a10)}}
+.orb{position:fixed;border-radius:50%;filter:blur(60px);opacity:.55;pointer-events:none;z-index:0}
+.orb.a{width:340px;height:340px;background:#5fd3b3;top:-120px;left:-80px}
+.orb.b{width:300px;height:300px;background:#8fb8f2;bottom:-110px;right:-70px}
+.orb.c{width:200px;height:200px;background:#f2cf7e;top:42%;left:62%}
+header,nav,main{position:relative;z-index:1}
+header{position:sticky;top:0;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+header .ttl{font-weight:800;font-size:18px;margin-inline-end:auto}
+header .sub{display:block;font-size:11px;font-weight:400;color:var(--mut);line-height:1.4}
+nav{position:sticky;top:57px;display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{border:1px solid transparent;background:none;white-space:nowrap;border-radius:999px;padding:5px 14px;color:var(--mut)}
+nav button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(11,122,110,.35)}
+main{padding:14px 12px 30px;max-width:1120px;margin:auto}
+section{background:var(--glass);backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow);animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h3{margin:0 0 8px;font-size:16px}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:6px 11px;max-width:100%}
+textarea{width:100%;min-height:90px;line-height:1.7}
+button{cursor:pointer;transition:transform .15s,box-shadow .15s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 14px rgba(10,60,60,.18)}
+button.p{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-color:transparent;font-weight:700}
+button.warn{border-color:var(--gold);color:var(--gold);font-weight:700}
+button:disabled{opacity:.42;cursor:default}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc2);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.mut{color:var(--mut);font-size:12.5px}
+.sc{overflow:auto;max-height:62vh;border-radius:12px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;white-space:nowrap}
+tr:hover td{background:rgba(53,196,174,.08)}
+.grid{display:grid;gap:7px;direction:rtl;width:max-content;padding:4px}
+.board{width:max-content;min-width:60%;margin:2px auto 10px;text-align:center;background:linear-gradient(135deg,#14532d,#1b6b3a);color:#eafff1;border-radius:10px;padding:5px 26px;font-weight:700;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 6px 16px rgba(20,83,45,.35)}
+.seat{position:relative;border:0;background:none;width:98px;height:108px;padding:7px 8px 18px;text-align:center;overflow:hidden;color:#10222a}
+.seat svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--f,#fff);stroke:rgba(16,50,55,.65);stroke-width:2.5;filter:drop-shadow(0 3px 5px rgba(10,50,50,.18))}
+.seat .in{position:relative;display:block;font-size:10px;line-height:1.4}
+.seat .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:11.5px;min-height:32px}
+.seat .no{font-size:19px;font-weight:800;line-height:1.15}
+.edit .seat{width:56px;height:64px;padding:4px 2px 10px}
+.edit .seat .nm{display:none}.edit .seat .no{font-size:12px}
+.seat.lh svg{stroke:#d99000;stroke-width:7}
+.seat.off{opacity:.38}.seat.off svg{stroke-dasharray:6}
+.sel{outline:3px solid var(--acc);border-radius:14px}
+.found{outline:4px solid var(--gold);border-radius:14px;animation:pulse 1s ease 3}
+@keyframes pulse{50%{outline-offset:5px}}
+.lock{position:absolute;top:2px;inset-inline-start:4px;font-size:13px;z-index:2}
+.g0{--f:#cfe3ff;background:#cfe3ff;color:#10222a}.g1{--f:#ffd9cc;background:#ffd9cc;color:#10222a}.g2{--f:#d8f0c8;background:#d8f0c8;color:#10222a}.g3{--f:#eadcff;background:#eadcff;color:#10222a}.g4{--f:#fff0b8;background:#fff0b8;color:#10222a}.g5{--f:#ffd3e6;background:#ffd3e6;color:#10222a}
+.chip{display:inline-block;padding:1px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+.err{color:var(--bad);font-weight:700}
+.num{font-size:26px;font-weight:800;line-height:1.3}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:var(--glass2);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.stat .ic{font-size:18px}
+.bar{height:10px;border-radius:999px;background:rgba(120,150,145,.25);overflow:hidden;min-width:120px;flex:1}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s ease}
+.examCard{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--glass2);flex:1;min-width:230px}
+.examCard.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc2) inset}
+.msg{border-inline-start:5px solid var(--acc);font-weight:700}
+html.lite .orb{display:none}
+html.lite section,html.lite header,html.lite nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--glass2);animation:none}
+html.lite button,html.lite .bar i{transition:none}
+html.lite .found{animation:none}
+@media(prefers-reduced-motion:reduce){section{animation:none}button,.bar i{transition:none}.found{animation:none}}
+@media(max-width:560px){.seat{width:86px;height:100px}nav{top:86px}header .ttl{font-size:16px}}
+@media print{header,nav,.orb,button{display:none}section{box-shadow:none;backdrop-filter:none}}
+</style></head><body>
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+<header><div class="ttl">🪑 سامانه مدیریت چیدمان صندلی آزمون<span class="sub">اسامی واقعی • چند آزمون • قفل صندلی • شافل هوشمند</span></div><span id="headCtl" class="row" style="margin:0"></span></header>
+<nav id="nav"></nav><main id="main"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+'use strict';
+const G=['ریاضی دهم','ریاضی یازدهم','ریاضی دوازدهم','تجربی دهم','تجربی یازدهم','تجربی دوازدهم'];
+const F=g=>g<3?0:1, Y=g=>g%3, uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fa=s=>String(s).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632);
+const norm=s=>fa(String(s??'')).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/‌/g,' ').replace(/\s+/g,' ').trim();
+const dispName=s=>(s.name&&String(s.name)!==String(s.no))?s.name:'شماره '+s.no;
+function newExam(name,date){return{id:uid(),exam:name||'آزمون',date:date||'',students:[],ranges:[],lhn:[],rooms:[],assign:{},result:null,mode:'normal',auto:true,skip:{},pend:null,locks:{},prevNeighbors:[],avoidRepeat:true,final:false}}
+function normalizeExam(e){const d=newExam(e&&e.exam,e&&e.date);const x=Object.assign(d,e||{});
+ x.students=(x.students||[]).map(s=>({in:true,lh:false,...s,name:s.name??String(s.no),no:String(s.no),g:+s.g||0}));
+ x.rooms=(x.rooms||[]).map(r=>({off:{},left:{},start:1,use:true,...r}));
+ x.locks=x.locks||{};x.prevNeighbors=x.prevNeighbors||[];x.skip=x.skip||{};x.assign=x.assign||{};x.ranges=x.ranges||[];x.lhn=x.lhn||[];
+ if(x.avoidRepeat===undefined)x.avoidRepeat=true;return x}
+let DB={version:3,activeId:null,exams:[],settings:{theme:'',lite:null}};
+try{const raw=localStorage.getItem('seats3');
+ if(raw){DB=Object.assign(DB,JSON.parse(raw));DB.exams=(DB.exams||[]).map(normalizeExam)}
+ else{const old=localStorage.getItem('seats2');
+  if(old){const e=normalizeExam(JSON.parse(old));DB.exams=[e];DB.activeId=e.id}}}catch(e){}
+if(!DB.exams.length){const e=newExam('آزمون','');DB.exams=[e];DB.activeId=e.id}
+if(!DB.exams.some(e=>e.id==DB.activeId))DB.activeId=DB.exams[0].id;
+let S=DB.exams.find(e=>e.id==DB.activeId);
+if(DB.settings.lite===null||DB.settings.lite===undefined)
+ DB.settings.lite=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)||(navigator.deviceMemory&&navigator.deviceMemory<=2);
+let tab='overview',cur=null,pick=null,msg='',q='',armed='',highlight=null,importPrev=null,backupPrev=null,stuFilter='';
+const save=()=>{try{DB.activeId=S.id;localStorage.setItem('seats3',JSON.stringify(DB))}catch(e){}};
+const room=id=>S.rooms.find(r=>r.id==id), stu=id=>S.students.find(s=>s.id==id);
+const isOff=(r,k)=>{const [y,x]=k.split(',').map(Number);return y>=r.caps[x]||!!r.off[k]};
+const keys=r=>{const a=[];for(let x=0;x<r.cols;x++)for(let y=0;y<r.caps[x];y++)if(!r.off[y+','+x])a.push(y+','+x);return a};
+const seatNo=(r,k)=>keys(r).indexOf(k)+r.start;
+const eligible=()=>S.students.filter(s=>s.in);
+const inRoom=r=>eligible().filter(s=>S.assign[s.id]==r.id);
+const lockOf=id=>S.locks[id]||null;
+const lockedInRoom=r=>eligible().filter(s=>{const l=lockOf(s.id);return l&&l.roomId==r.id});
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,R){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const ok=(a,b)=>F(a)!=F(b)&&Y(a)!=Y(b);
+const pairKey=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+function neighborPairs(maps){const out=new Set();if(!maps)return out;
+ for(const m of Object.values(maps))for(const [k,id] of Object.entries(m)){const [y,x]=k.split(',').map(Number);
+  for(const n of [(y+1)+','+x,y+','+(x+1)])if(m[n])out.add(pairKey(id,m[n]))}
+ return out}
+function repeatCount(m,prev){if(!prev||!prev.size)return 0;let n=0;
+ for(const [k,id] of Object.entries(m)){const [y,x]=k.split(',').map(Number);
+  for(const nb of [(y+1)+','+x,y+','+(x+1)])if(m[nb]&&prev.has(pairKey(id,m[nb])))n++}
+ return n}
+const lhMiss=(r,m)=>Object.entries(m).filter(([k,id])=>{const s=stu(id);return s&&s.lh&&!r.left[k]}).length;
+function placeLocked(r,list){const m={},usedK=new Set(),usedS=new Set(),ks=keys(r);
+ for(const s of list){const l=lockOf(s.id);if(l&&l.roomId==r.id&&ks.includes(l.key)&&!usedK.has(l.key)){m[l.key]=s.id;usedK.add(l.key);usedS.add(s.id)}}
+ return{m,usedK,usedS}}
+function seatNormal(r,list,R){
+ const{m,usedK,usedS}=placeLocked(r,list);
+ const ks=shuffle(keys(r).filter(k=>!usedK.has(k)),R),L=ks.filter(k=>r.left[k]),O=ks.filter(k=>!r.left[k]);
+ const st=shuffle(list.filter(s=>!usedS.has(s.id)),R);
+ for(const s of [...st.filter(s=>s.lh),...st.filter(s=>!s.lh)]){const k=s.lh?(L.pop()??O.pop()):(O.pop()??L.pop());m[k]=s.id}
+ return{m}}
+function solveGroups(ks,count,empty,R,fixed){
+ const at={...(fixed||{})},out=[];let n=0,limit=false;
+ function go(i){
+  if(i==ks.length)return true;
+  if(++n>60000){limit=true;return false}
+  const k=ks[i],[y,x]=k.split(',').map(Number);
+  const nb=[at[(y-1)+','+x],at[y+','+(x-1)]].filter(v=>v>=0);
+  if(fixed&&k in fixed){const g=fixed[k];
+   if(!nb.every(h=>ok(g,h)))return false;
+   out[i]=g;return go(i+1)}
+  const c=count.map((v,g)=>[g,v]).filter(([g,v])=>v&&nb.every(h=>ok(g,h))).map(([g,v])=>[g,R()**(1/v)]);
+  if(empty)c.push([-1,R()**(1/empty)]);
+  c.sort((a,b)=>b[1]-a[1]);
+  for(const [g] of c){
+   g<0?empty--:count[g]--;at[k]=g;out[i]=g;
+   if(go(i+1))return true;
+   g<0?empty++:count[g]++;delete at[k];
+   if(limit)return false}
+  return false}
+ return{found:go(0),out,limit}}
+function seatChess(r,list,R,prev){
+ const ks=keys(r),{m:fixedMap,usedK,usedS}=placeLocked(r,list);
+ const fixed={};for(const [k,id] of Object.entries(fixedMap))fixed[k]=stu(id).g;
+ const rest=list.filter(s=>!usedS.has(s.id));
+ let best=null,limit=false;
+ for(let t=0;t<10;t++){
+  const count=G.map((_,g)=>rest.filter(s=>s.g==g).length);
+  const z=solveGroups(ks,count,ks.length-list.length,R,fixed);
+  if(!z.found){limit=z.limit;if(!limit)break;continue}
+  const m={...fixedMap};
+  G.forEach((_,g)=>{const seats=shuffle(ks.filter((k,i)=>z.out[i]==g&&!usedK.has(k)),R);
+   const L=seats.filter(k=>r.left[k]),O=seats.filter(k=>!r.left[k]),st=shuffle(rest.filter(s=>s.g==g),R);
+   for(const s of [...st.filter(s=>s.lh),...st.filter(s=>!s.lh)]){const k=s.lh?(L.pop()??O.pop()):(O.pop()??L.pop());m[k]=s.id}});
+  const score=repeatCount(m,prev)*100+lhMiss(r,m);
+  if(!best||score<best.score)best={m,score};
+  if(score==0)break}
+ return best||{error:limit?'در سقف جست‌وجو چیدمانی پیدا نشد؛ دوباره تلاش کنید.':'هیچ چیدمان شطرنجی معتبری وجود ندارد (مشکل ترکیب گروه‌ها، قفل‌ها یا همسایگی، نه ظرفیت). ترکیب دانش‌آموزان فضا، قفل‌ها یا چیدمان صندلی را تغییر دهید.'}}
+function ordered(r,list){const{m,usedK,usedS}=placeLocked(r,list);
+ const st=list.filter(s=>!usedS.has(s.id)).sort((a,b)=>a.no-b.no),ks=keys(r).filter(k=>!usedK.has(k));
+ const L=ks.filter(k=>r.left[k]);for(const s of st.filter(s=>s.lh)){const k=L.shift();if(k)m[k]=s.id}
+ const used=new Set(Object.values(m)),free=ks.filter(k=>!m[k]);
+ st.filter(s=>!used.has(s.id)).forEach((s,i)=>{if(free[i])m[free[i]]=s.id});return m}
+function colShuffle(r,base,R){const m={...base},skip=S.skip?.[r.id]||[];
+ for(let x=0;x<r.cols;x++){const ks=Object.keys(base).filter(k=>{const [y,c]=k.split(',').map(Number);
+   const l=lockOf(base[k]);return c==x&&!skip.includes(y)&&!(l&&l.roomId==r.id&&l.key==k)});
+  if(ks.length<2)continue;const ids=ks.map(k=>base[k]);let out;
+  for(let t=0;t<20;t++){const qq=shuffle(ids,R),L=shuffle(ks.filter(k=>r.left[k]),R),O=shuffle(ks.filter(k=>!r.left[k]),R);out={};
+   for(const id of [...qq.filter(i=>stu(i).lh),...qq.filter(i=>!stu(i).lh)]){const k=stu(id).lh?(L.pop()??O.pop()):(O.pop()??L.pop());out[k]=id}
+   if(ks.some(k=>out[k]!=base[k]))break}
+  Object.assign(m,out)}
+ return m}
+const rowPick=rs=>'<p>ردیف‌هایی که در شافل شرکت می‌کنند (بقیه ثابت می‌مانند):</p>'+rs.map(r=>`<div class="row"><b>${esc(r.name)}</b>${Array.from({length:r.rows},(_,y)=>`<label><input type="checkbox" data-c="row" data-id="${r.id}|${y}" ${S.skip?.[r.id]?.includes(y)?'':'checked'}> ردیف ${y+1}</label>`).join('')}</div>`).join('');
+function lockProblem(rs){
+ for(const [id,l] of Object.entries(S.locks)){const s=stu(id);if(!s)continue;
+  const r=room(l.roomId);
+  if(!r||!rs.some(x=>x.id==r.id))return `قفل «${dispName(s)}» به فضای انتخاب‌نشده یا حذف‌شده اشاره می‌کند؛ قفل را باز کنید یا فضا را انتخاب کنید.`;
+  if(!keys(r).includes(l.key))return `صندلی قفل‌شدهٔ «${dispName(s)}» در «${r.name}» غیرفعال یا حذف شده است؛ قفل را باز کنید.`}
+ return ''}
+function distribute(){
+ const rs=S.rooms.filter(r=>r.use),el=eligible(),cap=rs.reduce((a,r)=>a+keys(r).length,0);
+ if(el.length>cap)return msg=`ظرفیت فضای انتخاب‌شده کافی نیست. (${el.length} نفر، ${cap} صندلی)`;
+ if(!rs.length||!el.length)return msg='ابتدا فضا و دانش‌آموزها را مشخص کنید.';
+ const lp=lockProblem(rs);if(lp)return msg=lp;
+ const R=rng(Date.now()),a={},n={},l={};
+ rs.forEach(r=>{const lk=lockedInRoom(r);n[r.id]=lk.length;
+  l[r.id]=keys(r).filter(k=>r.left[k]&&!lk.some(s=>lockOf(s.id).key==k)).length;
+  lk.forEach(s=>a[s.id]=r.id)});
+ if(rs.some(r=>n[r.id]>keys(r).length))return msg='تعداد قفل‌های یک فضا از ظرفیتش بیشتر است.';
+ const mix=shuffle(el.filter(s=>!lockOf(s.id)),R).sort((x,y)=>(y.lh-x.lh)||x.g-y.g);let i=0;
+ for(const s of mix){let r=s.lh&&rs.find(r=>l[r.id]>0&&n[r.id]<keys(r).length);
+  if(r)l[r.id]--;else do r=rs[i++%rs.length];while(n[r.id]>=keys(r).length);
+  a[s.id]=r.id;n[r.id]++}
+ S.pend={assign:a,maps:Object.fromEntries(rs.map(r=>[r.id,ordered(r,el.filter(s=>a[s.id]==r.id))]))};
+ msg='پیش‌نمایش آماده است؛ بررسی و تأیید کنید. نفرات قفل‌شده جابه‌جا نشده‌اند.'}
+function generate(){
+ const el=eligible(),rs=S.rooms.filter(r=>r.use);
+ if(!el.length)return msg='ابتدا دانش‌آموزها را وارد کنید.';
+ const loose=el.filter(s=>!rs.some(r=>r.id==S.assign[s.id]));
+ if(loose.length)return msg=`${loose.length} نفر هنوز فضا ندارد.`;
+ const lp=lockProblem(rs);if(lp)return msg=lp;
+ for(const s of el){const l=lockOf(s.id);if(l&&S.assign[s.id]!=l.roomId)S.assign[s.id]=l.roomId}
+ const prev=S.avoidRepeat?(S.result?neighborPairs(S.result.maps):new Set(S.prevNeighbors||[])):new Set();
+ const seed=crypto.getRandomValues(new Uint32Array(1))[0],R=rng(seed),maps={};let totalRep=0;
+ const attempts=S.mode=='chess'?5:60;
+ for(const r of rs){const list=inRoom(r);
+  if(list.length>keys(r).length)return msg=`ظرفیت «${r.name}» کافی نیست.`;
+  let best=null;
+  for(let t=0;t<attempts;t++){let z;
+   if(S.mode=='col'){let b=S.result?.maps[r.id];const ids=b?Object.values(b):[];
+    const lockOk=b&&lockedInRoom(r).every(s=>b[lockOf(s.id).key]==s.id);
+    if(!b||ids.length!=list.length||!list.every(s=>ids.includes(s.id))||!lockOk)b=ordered(r,list);
+    z={m:colShuffle(r,b,R)}}
+   else z=(S.mode=='chess'?seatChess:seatNormal)(r,list,R,prev);
+   if(z.error)return msg=`چیدمان شطرنجی معتبر تولید نشد — ${r.name}: ${z.error}`;
+   const rep=repeatCount(z.m,prev),score=rep*100+lhMiss(r,z.m);
+   if(!best||score<best.score)best={m:z.m,rep,score};
+   if(score==0)break}
+  maps[r.id]=best.m;totalRep+=best.rep}
+ S.prevNeighbors=[...prev];
+ S.result={maps,seed,mode:S.mode,at:new Date().toLocaleString('fa-IR'),repeats:totalRep,prevPairs:prev.size};
+ S.final=false;pick=null;highlight=null;tab='map';
+ msg='چیدمان با موفقیت تولید شد.'+(S.avoidRepeat?(prev.size?` همسایهٔ تکراری نسبت به چیدمان قبلی: ${totalRep} جفت.`:' چیدمان قبلی برای مقایسه نبود.'):'')+(Object.keys(S.locks).length?` ${Object.keys(S.locks).length} نفر قفل‌شده سر جایشان ماندند.`:'')}
+function validate(){
+ const e=[],w=[],seen={};if(!S.result)return{e,w};
+ for(const [rid,m] of Object.entries(S.result.maps)){const r=room(rid);if(!r){e.push('فضایی حذف شده است؛ دوباره تولید کنید.');continue}
+  const ks=keys(r);
+  for(const [k,id] of Object.entries(m)){const s=stu(id),[y,x]=k.split(',').map(Number);
+   if(!s||!s.in){e.push('دانش‌آموز غیرمجاز در '+r.name);continue}
+   if(!ks.includes(k))e.push(`${dispName(s)} روی صندلی غیرفعال است`);
+   if(seen[id])e.push(`${dispName(s)} دوبار نشسته است`);seen[id]=1;
+   if(S.assign[id]!=rid)e.push(`${dispName(s)} متعلق به فضای دیگری است`);
+   const l=lockOf(id);if(l&&(l.roomId!=rid||l.key!=k))e.push(`${dispName(s)} قفل است ولی روی صندلی قفل‌شده‌اش نیست`);
+   if(s.lh&&!r.left[k])w.push(`${dispName(s)} (چپ‌دست) روی صندلی معمولی است`);
+   if(S.result.mode=='chess')for(const n of [(y+1)+','+x,y+','+(x+1)]){const t=stu(m[n]);if(t&&!ok(s.g,t.g))e.push(`همسایگی نامعتبر در ${r.name}: ${dispName(s)} و ${dispName(t)}`)}}}
+ eligible().forEach(s=>{if(!seen[s.id])e.push(dispName(s)+' صندلی ندارد')});
+ return{e,w}}
+function seatOf(id){if(!S.result)return null;
+ for(const [rid,m] of Object.entries(S.result.maps))for(const [k,v] of Object.entries(m))
+  if(v==id){const r=room(rid);return r?{room:r,key:k,no:seatNo(r,k)}:null}
+ return null}
+
+/* ---------- واردات اسامی از CSV / چسباندن از اکسل ---------- */
+function parseDelimited(text){
+ const lines=String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim()!=='');
+ if(!lines.length)return[];
+ const counts={};
+ for(const d of ['\t',';',','])counts[d]=lines.slice(0,5).reduce((a,l)=>a+l.split(d).length-1,0);
+ const delim=['\t',';',','].sort((a,b)=>counts[b]-counts[a])[0];
+ return lines.map(line=>{const cells=[];let cur='',inQ=false;
+  for(let i=0;i<line.length;i++){const c=line[i];
+   if(inQ){if(c=='"'){if(line[i+1]=='"'){cur+='"';i++}else inQ=false}else cur+=c}
+   else if(c=='"')inQ=true;
+   else if(c===delim){cells.push(cur.trim());cur=''}
+   else cur+=c}
+  cells.push(cur.trim());return cells})}
+function groupFromText(t){const s=norm(t);if(!s)return -1;
+ const gi=G.findIndex(g=>norm(g)==s);if(gi>=0)return gi;
+ const field=/ریاضی|math/.test(s)?0:/تجربی|science/.test(s)?1:-1;
+ const year=/دوازدهم|\b12\b/.test(s)?2:/یازدهم|\b11\b/.test(s)?1:/دهم|\b10\b/.test(s)?0:-1;
+ if(field>=0&&year>=0)return field*3+year;
+ return -1}
+function parseImport(text,defGroup){
+ const rows=parseDelimited(text),items=[],errors=[];
+ if(!rows.length)return{items,errors:['متنی برای واردات نیست.']};
+ const head=rows[0].map(c=>norm(c).toLowerCase());
+ const isHead=(h,keys)=>h.length<=24&&keys.some(k=>h===k||h.startsWith(k+' ')||h.startsWith(k+'‌'));
+ const findCol=keys=>head.findIndex(h=>isHead(h,keys));
+ let ci={name:findCol(['نام','name','student','دانش']),no:findCol(['شماره','کد','no','number','code','id']),
+  g:findCol(['گروه','کلاس','رشته','پایه','class','group']),lh:findCol(['چپ','left'])};
+ const hasHeader=ci.name>=0||ci.no>=0||ci.g>=0;
+ const start=hasHeader?1:0;
+ if(!hasHeader){ci={name:0,no:1,g:2,lh:3};
+  // حدس ستون‌ها از ردیف اول: عددی = شماره، گروه‌مانند = گروه، بقیه = نام
+  const r0=rows[0];
+  r0.forEach((c,i)=>{if(/^\d+$/.test(fa(c)))ci.no=i;else if(groupFromText(c)>=0)ci.g=i});
+  const rest=r0.map((c,i)=>i).filter(i=>i!=ci.no&&i!=ci.g);
+  ci.name=rest.length?rest[0]:0}
+ let nextNo=Math.max(0,...S.students.map(s=>+s.no||0),
+  ...rows.slice(start).map(r=>{const v=parseInt(fa(r[ci.no]||''),10);return isNaN(v)?0:v}))+1;
+ const seenNo=new Set();
+ for(let i=start;i<rows.length;i++){const r=rows[i],line=i+1;
+  const name=norm(r[ci.name]||'');
+  if(!name){errors.push(`ردیف ${line}: نام خالی است؛ رد شد.`);continue}
+  let no=fa(r[ci.no]||'').replace(/[^\d]/g,''),autoNo=false;
+  if(!no){no=String(nextNo++);autoNo=true}
+  if(seenNo.has(no)){errors.push(`ردیف ${line}: شمارهٔ ${no} در فایل تکراری است؛ رد شد.`);continue}
+  seenNo.add(no);
+  let g=groupFromText(r[ci.g]||'');
+  if(g<0){if(defGroup!==null&&defGroup!==undefined&&defGroup!=='')g=+defGroup;
+   else{errors.push(`ردیف ${line} (${name}): گروه/کلاس شناخته نشد («${r[ci.g]||''}»)؛ رد شد.`);continue}}
+  const lhRaw=norm(r[ci.lh]||'').toLowerCase();
+  const lh=/بله|چپ|yes|true|^1$/.test(lhRaw);
+  items.push({name,no,g,lh,line,autoNo,update:S.students.some(s=>s.no==no)})}
+ return{items,errors}}
+function applyImport(){
+ if(!importPrev||!importPrev.items.length)return msg='اول پیش‌نمایش واردات را بگیرید.';
+ let added=0,updated=0;
+ for(const it of importPrev.items){
+  const ex=S.students.find(s=>s.no==it.no);
+  if(ex){ex.name=it.name;ex.g=it.g;ex.lh=it.lh||ex.lh;ex.in=true;updated++}
+  else{S.students.push({id:'n'+it.no,name:it.name,no:it.no,g:it.g,lh:it.lh,in:true});added++}
+  if(it.lh&&!S.lhn.includes(+it.no))S.lhn.push(+it.no)}
+ importPrev=null;S.result=null;S.pend=null;S.final=false;
+ msg=`واردات انجام شد: ${added} دانش‌آموز تازه، ${updated} نفر به‌روزرسانی شد.`}
+
+/* ---------- کمک‌نما‌ها ---------- */
+const opt=(a,v)=>a.map(([k,l])=>`<option value="${k}" ${k==v?'selected':''}>${esc(l)}</option>`).join('');
+const gopt=v=>opt(G.map((l,i)=>[i,l]),v);
+const del=(act,id,label)=>`<button data-a="${act}" data-id="${id}">${armed==act+id?'مطمئنید؟':(label||'حذف')}</button>`;
+const MODE={col:'ستونی',normal:'عادی',chess:'شطرنجی',order:'مرتب'};
+const COL=['#cfe3ff','#ffd9cc','#d8f0c8','#eadcff','#fff0b8','#ffd3e6'];
+const CH=[[3,22,12,50,6],[85,22,12,50,6],[13,5,74,76,16],[9,83,82,14,7]];
+const chair=(attr='')=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" ${attr}>${CH.map(([x,y,w,h,r])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`).join('')}</svg>`;
+function seatGrid(r,m,edit,view){
+ let h=`<div class="board">▭ تخته / جلوی کلاس</div><div class="sc"><div class="grid ${edit?'edit':''}" style="grid-template-columns:repeat(${r.cols},auto)">`;
+ for(let x=0;x<r.cols;x++)h+=`<small style="text-align:center" class="mut">ستون ${x+1}</small>`;
+ for(let y=0;y<r.rows;y++)for(let x=0;x<r.cols;x++){const k=y+','+x,off=isOff(r,k),n=m&&stu(m[k]),sid=r.id+'|'+k;
+  if(y>=r.caps[x]){h+='<span></span>';continue}
+  const locked=n&&lockOf(n.id)&&lockOf(n.id).roomId==r.id&&lockOf(n.id).key==k;
+  h+=`<button class="seat ${off?'off':''} ${r.left[k]?'lh':''} ${n?' g'+n.g:''} ${pick==sid?'sel':''} ${n&&highlight==n.id?'found':''}" ${view?'disabled style="opacity:1;cursor:default"':''} data-a="${edit?'cell':'seat'}" data-id="${sid}" title="${n?esc(dispName(n))+' — '+esc(G[n.g]):''}">${chair()}${locked?'<span class="lock">🔒</span>':''}<span class="in">${off?'✕':`${m?(n?`<span class="nm">${esc(dispName(n))}</span><span class="no">${esc(n.no)}</span><br>${G[n.g]}<br>`:'خالی<br>'):''}ص ${seatNo(r,k)}${r.left[k]?' چپ':''}`}</span></button>`}
+ return h+'</div></div>'}
+const capInputs=(n,caps,id)=>Array.from({length:n},(_,x)=>`<label>ستون ${x+1}<br><input type="text" inputmode="numeric" style="width:80px" ${id?`data-c="cap" data-id="${id}|${x}"`:`class="nc"`} value="${caps[x]??5}"></label>`).join('');
+function searchBox(id){
+ const res=q?eligible().filter(s=>norm(dispName(s)).includes(norm(q))||String(s.no)===fa(q).trim()).slice(0,20):[];
+ return `<div class="row"><input id="${id}" placeholder="جستجوی نام یا شمارهٔ دانش‌آموز…" value="${esc(q)}" style="flex:1;min-width:180px">
+ <button class="p" data-a="search" data-id="${id}">🔎 جستجو</button>${q?'<button data-a="clearSearch">پاک‌کردن</button>':''}</div>
+ ${q?(res.length?`<div class="sc"><table><tr><th>نام<th>شماره<th>گروه<th>صندلی<th></tr>${res.map(s=>{const p=seatOf(s.id);
+  return `<tr><td>${esc(dispName(s))}${lockOf(s.id)?' 🔒':''}<td>${esc(s.no)}<td>${G[s.g]}<td>${p?esc(p.room.name)+' — صندلی '+p.no:'بدون صندلی'}<td><button data-a="find" data-id="${s.id}">نمایش روی نقشه</button></tr>`}).join('')}</table></div>`
+  :'<p class="mut">دانش‌آموزی با این نام یا شماره پیدا نشد.</p>'):''}`}
+function examsSection(){
+ return `<section><h3>🗂️ آزمون‌ها</h3>
+ <div class="row"><input id="newExamName" placeholder="نام آزمون تازه" style="flex:1;min-width:160px">
+ <input id="newExamDate" placeholder="تاریخ (مثلاً ۱۴۰۵/۱۰/۱۵)">
+ <button class="p" data-a="newExam">＋ آزمون تازه</button>
+ <button data-a="cloneExam" title="فضاها، دانش‌آموزان و قفل‌ها کپی می‌شود؛ همسایه‌های چیدمان فعلی برای جلوگیری از تکرار نگه داشته می‌شود">⧉ کپی از آزمون فعلی برای آزمون بعدی</button></div>
+ <div class="row">${DB.exams.map(e=>{const seated=e.result?Object.values(e.result.maps).reduce((a,m)=>a+Object.keys(m).length,0):0;
+  return `<div class="examCard ${e.id==S.id?'on':''}"><b>${esc(e.exam)}</b> ${e.id==S.id?'<span class="chip">فعال</span>':''}
+  <div class="mut">${esc(e.date||'بدون تاریخ')} • ${e.students.filter(s=>s.in).length} دانش‌آموز • ${e.rooms.length} فضا • ${seated} نشسته</div>
+  <div class="row" style="margin:6px 0 0">${e.id!=S.id?`<button data-a="switchExam" data-id="${e.id}">فعال‌کردن</button>`:''}
+  ${DB.exams.length>1?del('delExam',e.id):''}</div></div>`}).join('')}</div>
+ <div class="row"><label>نام آزمون فعال <input data-c="exam" value="${esc(S.exam)}"></label>
+ <label>تاریخ <input data-c="date" value="${esc(S.date)}" placeholder="۱۴۰۵/۱۰/۱۵"></label></div></section>`}
+
+const V={
+overview(){const cap=S.rooms.reduce((a,r)=>a+keys(r).length,0),
+ seated=S.result?Object.values(S.result.maps).reduce((a,m)=>a+Object.keys(m).length,0):0,v=validate();
+ const stat=(ic,l,n)=>`<div class="stat"><span class="ic">${ic}</span> ${l}<div class="num">${n}</div></div>`;
+ return `<section><div class="stats">${stat('🏫','فضاها',S.rooms.length)}${stat('🪑','ظرفیت',cap)}${stat('🎓','دانش‌آموزها',eligible().length)}${stat('✅','نشسته',seated)}${stat('⏳','بدون صندلی',eligible().length-seated)}${stat('🔒','قفل‌شده',Object.keys(S.locks).length)}</div>
+ <p>حالت شافل: <b>${MODE[S.mode]}</b> | وضعیت چیدمان: <b>${!S.result?'تولید نشده':v.e.length?'نامعتبر':'معتبر ✓'}</b>${S.result&&S.result.repeats!==undefined?` | همسایهٔ تکراری: <b>${S.result.repeats} جفت</b>`:''}</p>
+ <div class="row"><button class="p" data-a="tab" data-id="allocation">👥 دانش‌آموزها و شافل</button>
+ <button data-a="tab" data-id="map">🗺️ نقشهٔ صندلی</button><button data-a="tab" data-id="reports">📤 خروجی و پشتیبان</button>
+ <button data-a="demo">${armed=='demo'?'داده‌های آزمون فعال جایگزین شود؟':'بارگذاری دادهٔ نمونه'}</button></div></section>
+ ${examsSection()}
+ <section><h3>🔎 پیدا کردن دانش‌آموز</h3>${searchBox('q1')}</section>
+ <section><h3>📊 اشغال فضاها و گروه‌ها</h3>
+ ${S.rooms.map(r=>{const c=keys(r).length,o=Object.keys(S.result?.maps[r.id]||{}).length;
+  return `<div class="row"><b style="min-width:110px">${esc(r.name)}</b><div class="bar"><i style="width:${c?Math.round(o/c*100):0}%"></i></div><span class="mut">${o} از ${c} صندلی • چپ‌دست: ${keys(r).filter(k=>r.left[k]).length}</span></div>`}).join('')||'<p class="mut">هنوز فضایی ساخته نشده است.</p>'}
+ <div class="row">${G.map((g,i)=>`<span class="chip g${i}">${g}: ${eligible().filter(s=>s.g==i).length}</span>`).join('')}</div></section>`},
+rooms(){const r=room(cur)||S.rooms[0];
+ return `<section><h3>🏫 فضای جدید</h3><div class="row"><input id="rn" placeholder="نام فضا">تعداد ستون<input id="rc" type="text" inputmode="numeric" value="4" style="width:80px"></div>
+ <p>ظرفیت هر ستون (تعداد صندلی):</p><div class="row" id="caps">${capInputs(4,[])}</div><button class="p" data-a="addRoom">افزودن فضا</button></section>
+ ${r?`<section><div class="row">${S.rooms.map(x=>`<button class="${x==r?'p':''}" data-a="cur" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+ <div class="row">ظرفیت کل: <b>${keys(r).length}</b>${del('delRoom',r.id)}</div>
+ <div class="row">${capInputs(r.cols,r.caps,r.id)}</div>
+ <p class="mut">هر لمس روی صندلی: عادی ← چپ‌دست (قاب طلایی) ← غیرفعال/مانع. ستون ۱ سمت راست است و تخته بالای نقشه قرار دارد.</p>${seatGrid(r,null,true)}</section>`:''}`},
+allocation(){const rs=S.rooms.filter(r=>r.use),ro=v=>`<option value="">—</option>`+opt(rs.map(r=>[r.id,r.name]),v);
+ const list=eligible().filter(s=>!stuFilter||norm(dispName(s)).includes(norm(stuFilter))||String(s.no)===fa(stuFilter).trim());
+ return `<section><h3>👥 ۱. دانش‌آموزها — واردات اسامی واقعی</h3>
+ <p class="mut">از اکسل کپی کنید و اینجا بچسبانید، یا فایل CSV انتخاب کنید. ستون‌های نام، شماره، گروه/کلاس و چپ‌دست (فارسی یا انگلیسی) خودکار شناخته می‌شوند؛ جداکننده می‌تواند تب، کاما یا نقطه‌ویرگول باشد. نمونه: <b>نام، شماره، گروه</b> ← علی رضایی، ۱۰۱، ریاضی دهم. اگر شماره نباشد خودکار شماره می‌گیرد.</p>
+ <textarea id="impText" placeholder="علی رضایی&#9;101&#9;ریاضی دهم&#10;سارا محمدی&#9;102&#9;تجربی یازدهم"></textarea>
+ <div class="row"><input type="file" id="impFile" accept=".csv,.txt,.tsv,text/csv,text/plain">
+ <label>گروه پیش‌فرض ردیف‌های بدون گروه <select id="impGroup"><option value="">— ندارم، خطا بده —</option>${gopt(0)}</select></label>
+ <button class="p" data-a="previewImport">پیش‌نمایش واردات</button></div>
+ ${importPrev?`<div><b>پیش‌نمایش: ${importPrev.items.length} ردیف آماده</b>
+ ${importPrev.errors.map(e=>`<div class="err">${esc(e)}</div>`).join('')}
+ ${importPrev.items.length?`<div class="sc"><table><tr><th>ردیف<th>نام<th>شماره<th>گروه<th>چپ‌دست<th>وضعیت</tr>
+ ${importPrev.items.slice(0,100).map(it=>`<tr><td>${it.line}<td>${esc(it.name)}<td>${esc(it.no)}${it.autoNo?' (خودکار)':''}<td>${G[it.g]}<td>${it.lh?'بله':'—'}<td>${it.update?'به‌روزرسانی':'تازه'}</tr>`).join('')}</table></div>
+ ${importPrev.items.length>100?`<p class="mut">فقط ۱۰۰ ردیف اول نمایش داده شد؛ هر ${importPrev.items.length} ردیف اعمال می‌شود.</p>`:''}
+ <div class="row"><button class="p" data-a="applyImport">✅ اعمال واردات</button><button data-a="cancelImport">لغو</button></div>`:''}</div>`:''}
+ <div class="row"><b>افزودن دستی:</b><input id="mn" placeholder="نام و نام خانوادگی"><input id="mno" type="text" inputmode="numeric" placeholder="شماره" style="width:90px">
+ <select id="mg2">${gopt(0)}</select><label><input type="checkbox" id="mlh"> چپ‌دست</label><button data-a="addStu">افزودن</button></div>
+ <div class="row"><b>بازهٔ شماره:</b><select id="bg">${gopt(0)}</select>از<input id="ba" type="text" inputmode="numeric" style="width:80px">تا<input id="bb" type="text" inputmode="numeric" style="width:80px"><button data-a="range">افزودن بازه</button></div>
+ ${S.ranges.map(x=>`<div class="row"><span class="chip g${x.g}">${G[x.g]}: ${x.a} تا ${x.b}</span>${del('delRange',x.id)}</div>`).join('')}
+ <div class="row">شمارهٔ چپ‌دست<input id="ln" type="text" inputmode="numeric" style="width:80px"><button data-a="lhn">افزودن / حذف</button><span class="mut">${S.lhn.join('، ')}</span></div>
+ <div class="row"><input id="stuFilter" placeholder="پالایش فهرست دانش‌آموزها…" value="${esc(stuFilter)}" style="flex:1;min-width:160px">
+ <button data-a="filterStu">پالایش</button>${stuFilter?'<button data-a="clearFilter">همه</button>':''}<span class="mut">${list.length} نفر</span></div>
+ <div class="sc"><table><tr><th>شماره<th>نام<th>گروه<th>چپ‌دست<th>فضا<th></tr>
+ ${list.slice(0,300).map(s=>`<tr><td>${esc(s.no)}${lockOf(s.id)?' 🔒':''}<td><input data-c="sname" data-id="${s.id}" value="${esc(s.name===s.no?'':s.name)}" placeholder="نام…" style="min-width:130px">
+ <td><select data-c="sgroup" data-id="${s.id}">${gopt(s.g)}</select>
+ <td><input type="checkbox" data-c="slh" data-id="${s.id}" ${s.lh?'checked':''}>
+ <td><select data-c="as" data-id="${s.id}" ${lockOf(s.id)?'disabled title="قفل است"':''}>${ro(S.assign[s.id])}</select>
+ <td>${del('delStu',s.id)}</tr>`).join('')}</table></div>
+ ${list.length>300?'<p class="mut">فقط ۳۰۰ نفر اول نمایش داده شد؛ برای بقیه پالایش کنید.</p>':''}</section>
+ <section><h3>🏫 ۲. فضاهای آزمون</h3><div class="row">${S.rooms.map(r=>`<label><input type="checkbox" data-c="use" data-id="${r.id}" ${r.use?'checked':''}> ${esc(r.name)} (${inRoom(r).length}/${keys(r).length})</label>`).join('')||'ابتدا در برگهٔ «فضاها» فضا بسازید.'}</div></section>
+ <section><h3>🧩 ۳. تخصیص به فضا</h3><div class="row"><button class="p" data-a="dist">توزیع خودکار تصادفی</button><span class="mut">نفرات قفل‌شده 🔒 در فضای خودشان می‌مانند.</span></div>
+ ${S.pend?`<div><b>پیش‌نمایش (هنوز اعمال نشده)</b>${S.rooms.filter(r=>S.pend.maps[r.id]).map(r=>`<h3>${esc(r.name)}: ${Object.keys(S.pend.maps[r.id]).length} نفر</h3>${seatGrid(r,S.pend.maps[r.id],false,true)}`).join('')}<div class="row"><button class="p" data-a="ok">تأیید</button><button data-a="dist">توزیع دوباره</button><button data-a="cancel">لغو</button></div></div>`:''}
+ <div class="row">انتقال گروهی: <select id="mg">${gopt(0)}</select>به<select id="mr">${ro()}</select><button data-a="bulk">انتقال گروه</button></div></section>
+ <section><h3>🎲 ۴. شافل صندلی</h3>
+ <div class="row"><select data-c="mode">${opt([['col','شافل ستونی'],['normal','شافل عادی'],['chess','شافل شطرنجی']],S.mode)}</select>
+ <label><input type="checkbox" data-c="avoid" ${S.avoidRepeat?'checked':''}> جلوگیری از تکرار همسایه‌های چیدمان قبلی</label>
+ <button class="p" data-a="gen">تولید چیدمان تصادفی</button></div>
+ <p class="mut">قفل‌ها در هر سه شافل رعایت می‌شوند. با گزینهٔ همسایه، چند چیدمان آزموده و کم‌تکرارترین انتخاب می‌شود؛ تعداد جفت‌های تکراری در پایان گزارش می‌شود.</p>
+ ${S.mode=='col'?rowPick(rs):''}</section>`},
+map(){if(!S.result)return `<section>هنوز چیدمانی تولید نشده است؛ از «دانش‌آموزها و شافل» شروع کنید.</section><section><h3>🔎 پیدا کردن دانش‌آموز</h3>${searchBox('q2')}</section>`;
+ const v=validate(),out=eligible().filter(s=>!Object.values(S.result.maps).some(m=>Object.values(m).includes(s.id)));
+ const pickStu=(()=>{if(!pick||pick.startsWith('out|'))return null;const [rid,k]=pick.split('|');const id=S.result.maps[rid]?.[k];return id?stu(id):null})();
+ return `<section><div class="row"><span class="chip">Seed: ${esc(S.result.seed)}</span><span class="chip">${MODE[S.result.mode]}</span>
+ ${S.result.repeats!==undefined?`<span class="chip">همسایهٔ تکراری: ${S.result.repeats} جفت</span>`:''}
+ <button data-a="gen">🎲 تولید دوباره</button>
+ <button data-a="toggleLock" ${pickStu?'':'disabled'}>${pickStu&&lockOf(pickStu.id)?'🔓 باز کردن قفل '+esc(dispName(pickStu)):'🔒 قفل‌کردن نفر انتخاب‌شده'}</button>
+ <button data-a="clear" ${pick?'':'disabled'}>خالی‌کردن صندلی</button>
+ <button class="p" data-a="final" ${v.e.length?'disabled':''}>${S.final?'ثبت نهایی شد ✓':'ثبت نهایی'}</button></div>
+ <p class="mut">برای جابه‌جایی دو صندلی را پشت‌سرهم لمس کنید. برای قفل‌کردن، صندلی نفر را لمس و بعد دکمهٔ قفل را بزنید؛ نفر قفل‌شده در توزیع و شافل جابه‌جا نمی‌شود و دستی هم قابل جابه‌جایی نیست تا قفلش باز شود.</p>
+ ${v.e.map(x=>`<div class="err">${esc(x)}</div>`).join('')}${v.w.map(x=>`<div>⚠ ${esc(x)}</div>`).join('')}
+ ${out.length?`<div class="row"><b>بدون صندلی:</b>${out.map(s=>`<button class="${pick=='out|'+s.id?'sel':''}" data-a="seat" data-id="out|${s.id}">${esc(dispName(s))} (${esc(s.no)})</button>`).join('')}</div>`:''}
+ ${Object.keys(S.locks).length?`<div class="row"><b>قفل‌ها:</b>${Object.entries(S.locks).map(([id,l])=>{const s=stu(id),r=room(l.roomId);
+   return s?`<span class="chip">🔒 ${esc(dispName(s))} — ${r?esc(r.name)+' صندلی '+seatNo(r,l.key):'؟'} <button data-a="unlock" data-id="${id}" title="باز کردن قفل">✕</button></span>`:''}).join('')}</div>`:''}</section>
+ <section><h3>🔎 پیدا کردن دانش‌آموز</h3>${searchBox('q2')}</section>
+ ${S.rooms.filter(r=>S.result.maps[r.id]).map(r=>`<section><h3>${esc(r.name)}</h3>${seatGrid(r,S.result.maps[r.id])}</section>`).join('')}`},
+reports(){return `<section><h3>📤 خروجی چیدمان</h3>
+ <div class="row"><label>نام آزمون <input data-c="exam" value="${esc(S.exam)}"></label>
+ <label>تاریخ <input data-c="date" value="${esc(S.date)}" placeholder="۱۴۰۵/۱۰/۱۵"></label></div>
+ <div class="row"><select id="er"><option value="">همهٔ فضاها</option>${opt(S.rooms.filter(r=>S.result?.maps[r.id]).map(r=>[r.id,r.name]),'')}</select>
+ <button class="p" data-a="html" ${S.result&&!validate().e.length?'':'disabled'}>خروجی HTML</button>
+ <button class="p" data-a="pdf" ${S.result&&!validate().e.length?'':'disabled'}>خروجی PDF</button>
+ <button data-a="csv">خروجی فهرست دانش‌آموزها (CSV)</button></div>
+ <p class="mut">خروجی HTML و PDF فقط برای چیدمان معتبر فعال است و شامل نقشه با نام و شماره، جهت تخته و فهرست صندلی‌هاست. PDF به کتابخانهٔ jsPDF نیاز دارد؛ اگر اینترنت نباشد و کتابخانه بارگذاری نشده باشد، پیام واضح می‌گیرید و می‌توانید از خروجی HTML استفاده کنید.</p></section>
+ <section><h3>💾 پشتیبان‌گیری و بازیابی</h3>
+ <div class="row"><button class="p" data-a="backup">دانلود پشتیبان همهٔ آزمون‌ها (JSON)</button>
+ <input type="file" id="backupFile" accept=".json,application/json"></div>
+ ${backupPrev?`<p>پشتیبان انتخاب‌شده: <b>${backupPrev.exams.length} آزمون</b> (${backupPrev.exams.map(e=>esc(e.exam)).join('، ')})</p>
+ <div class="row"><button class="warn" data-a="applyBackup">${armed=='applyBackup'?'همهٔ دادهٔ فعلی جایگزین شود؟ مطمئنید؟':'بازیابی این پشتیبان'}</button>
+ <button data-a="cancelBackup">لغو</button></div>`:''}
+ <p class="mut">داده‌ها در همین مرورگر ذخیره می‌شوند. برای انتقال به گوشی یا رایانهٔ دیگر، پشتیبان JSON را دانلود و آنجا بازیابی کنید. دادهٔ نسخهٔ قبلی (seats2) در اولین اجرا خودکار به ساختار جدید منتقل شده و دست‌نخورده باقی مانده است.</p></section>`},
+guide(){return `<section><h3>📖 راهنما</h3><ol>
+<li><b>آزمون‌ها:</b> در داشبورد آزمون تازه بسازید یا «کپی از آزمون فعلی» بگیرید تا فضاها، دانش‌آموزان و قفل‌ها برای آزمون بعدی آماده باشند و همسایه‌های چیدمان فعلی برای جلوگیری از تکرار نگه داشته شوند.</li>
+<li><b>فضاها:</b> نام و تعداد ستون را بنویسید، ظرفیت هر ستون را وارد کنید و «افزودن فضا» را بزنید. ستون ۱ سمت راست است؛ تخته بالای نقشه نمایش داده می‌شود. لمس صندلی: عادی ← چپ‌دست ← غیرفعال.</li>
+<li><b>اسامی واقعی:</b> در «دانش‌آموزها و شافل» از اکسل کپی و بچسبانید یا CSV انتخاب کنید؛ ستون‌های نام، شماره، گروه/کلاس و چپ‌دست خودکار شناخته می‌شوند. پیش‌نمایش و خطاها را ببینید، بعد اعمال کنید. افزودن دستی و بازهٔ شماره هم هست.</li>
+<li><b>جستجو:</b> در داشبورد یا نقشه نام یا شماره را جستجو کنید تا فضا و شمارهٔ صندلی دانش‌آموز را ببینید و روی نقشه نشانش دهد.</li>
+<li><b>تخصیص:</b> فضاها را تیک بزنید و «توزیع خودکار» را بزنید، یا گروه‌ها را دستی منتقل کنید. نفرات قفل‌شده جابه‌جا نمی‌شوند.</li>
+<li><b>شافل:</b> ستونی (فقط داخل ستون و ردیف‌های تیک‌خورده)، عادی یا شطرنجی (همسایه‌ها هم‌رشته و هم‌پایه نباشند). گزینهٔ «جلوگیری از تکرار همسایه» کم‌تکرارترین چیدمان را از میان چند تلاش انتخاب و تعداد تکرار را گزارش می‌کند.</li>
+<li><b>قفل:</b> در نقشه صندلی نفر را لمس و «قفل‌کردن» را بزنید. قفل در توزیع، هر سه شافل و جابه‌جایی دستی رعایت می‌شود؛ از فهرست قفل‌ها یا همان دکمه بازش کنید.</li>
+<li><b>ویرایش و ثبت نهایی:</b> دو صندلی را پشت‌سرهم لمس کنید تا جابه‌جا شوند. «ثبت نهایی» همسایه‌های چیدمان را برای آزمون یا تولید بعدی ذخیره می‌کند.</li>
+<li><b>خروجی و پشتیبان:</b> HTML و PDF نقشه و فهرست با نام‌ها، CSV دانش‌آموزها و پشتیبان JSON همهٔ آزمون‌ها در برگهٔ «خروجی» است.</li>
+<li><b>حالت سبک:</b> دکمهٔ بالای صفحه افکت شیشه‌ای و انیمیشن را خاموش می‌کند تا روی گوشی‌های ضعیف روان بماند؛ دکمهٔ ماه/خورشید هم حالت تاریک و روشن را عوض می‌کند.</li></ol></section>`}};
+
+let shown='';
+function applyLook(){
+ document.documentElement.classList.toggle('lite',!!DB.settings.lite);
+ if(DB.settings.theme)document.documentElement.dataset.theme=DB.settings.theme;
+ else delete document.documentElement.dataset.theme}
+function render(){
+ applyLook();
+ const same=shown==tab,sc=[...document.querySelectorAll('.sc')].map(e=>[e.scrollLeft,e.scrollTop]),
+  kept=same?[...document.querySelectorAll('input[id]:not([type=file]),select[id],textarea[id]')].map(e=>[e.id,e.value]):[],
+  nc=same?[...document.querySelectorAll('.nc')].map(e=>e.value):[];
+ document.getElementById('headCtl').innerHTML=
+  `<select data-c="examSwitch" title="آزمون فعال">${opt(DB.exams.map(e=>[e.id,e.exam+(e.date?' — '+e.date:'')]),S.id)}</select>
+   <button data-a="theme" title="حالت تاریک/روشن">${DB.settings.theme=='dark'?'☀️':'🌙'}</button>
+   <button data-a="lite" title="حالت سبک برای گوشی‌های ضعیف">${DB.settings.lite?'⚡ سبک: روشن':'⚡ سبک: خاموش'}</button>`;
+ nav.innerHTML=[['overview','🏠 داشبورد'],['rooms','🏫 فضاها'],['allocation','👥 دانش‌آموزها و شافل'],['map','🗺️ نقشهٔ صندلی'],['reports','📤 خروجی'],['guide','📖 راهنما']]
+  .map(([k,l])=>`<button class="${k==tab?'on':''}" data-a="tab" data-id="${k}">${l}</button>`).join('');
+ main.innerHTML=(msg?`<section class="msg" role="status">${esc(msg)}</section>`:'')+V[tab]();shown=tab;
+ if(nc.length&&document.getElementById('caps'))document.getElementById('caps').innerHTML=capInputs(nc.length,nc);
+ kept.forEach(([i,v])=>{const e=document.getElementById(i);if(e)e.value=v});
+ if(same)document.querySelectorAll('.sc').forEach((e,i)=>{if(sc[i]){e.scrollLeft=sc[i][0];e.scrollTop=sc[i][1]}});
+ save()}
+
+function addNo(n,g,name){const no=String(n);if(S.students.some(s=>s.no==no))return false;
+ S.students.push({id:'n'+no,name:name||no,no,g:+g,lh:S.lhn.includes(+no),in:true});return true}
+function addRoom(name,caps){const r={id:uid(),name,cols:caps.length,caps,rows:Math.max(...caps),off:{},left:{},start:1,use:true};S.rooms.push(r);cur=r.id}
+const val=id=>fa(document.getElementById(id).value).trim();
+const rawVal=id=>document.getElementById(id).value;
+function switchTo(id){const e=DB.exams.find(x=>x.id==id);if(!e)return;
+ S=e;cur=null;pick=null;highlight=null;importPrev=null;tab='overview';
+ msg=`آزمون «${S.exam}» فعال شد.`}
+
+const A={
+tab:id=>{tab=id;msg='';pick=null},cur:id=>cur=id,
+theme(){const dark=DB.settings.theme=='dark'||(!DB.settings.theme&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+ DB.settings.theme=dark?'light':'dark'},
+lite(){DB.settings.lite=!DB.settings.lite;msg=DB.settings.lite?'حالت سبک روشن شد؛ افکت شیشه‌ای و انیمیشن خاموش است.':'حالت سبک خاموش شد.'},
+newExam(){const e=newExam(val('newExamName')||'آزمون تازه',val('newExamDate'));
+ DB.exams.push(e);switchTo(e.id);msg=`آزمون «${e.exam}» ساخته و فعال شد. ابتدا فضاها و دانش‌آموزها را مشخص کنید.`},
+cloneExam(){const c=normalizeExam(JSON.parse(JSON.stringify(S)));
+ c.id=uid();c.exam=S.exam+' — بعدی';c.date='';c.pend=null;c.final=false;
+ c.prevNeighbors=S.result?[...neighborPairs(S.result.maps)]:[...(S.prevNeighbors||[])];
+ c.result=null;DB.exams.push(c);switchTo(c.id);
+ msg='کپی آزمون ساخته شد: فضاها، دانش‌آموزان و قفل‌ها آمدند، چیدمان خالی است و همسایه‌های چیدمان قبلی برای جلوگیری از تکرار نگه داشته شدند.'},
+switchExam:id=>switchTo(id),
+delExam(id){if(DB.exams.length<2)return msg='دست‌کم یک آزمون باید بماند.';
+ const was=S.id==id;DB.exams=DB.exams.filter(e=>e.id!=id);
+ if(was){S=DB.exams[0];cur=null;pick=null;tab='overview'}msg='آزمون حذف شد.'},
+search(id){q=rawVal(id).trim();highlight=null},
+clearSearch(){q='';highlight=null},
+find(id){highlight=id;tab='map';const s=stu(id),p=seatOf(id);
+ msg=p?`${dispName(s)} در «${p.room.name}»، صندلی ${p.no} نشسته است.`:`${dispName(s)} هنوز صندلی ندارد.`;
+ setTimeout(()=>{const el=document.querySelector('.found');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})},60)},
+filterStu(){stuFilter=rawVal('stuFilter').trim()},
+clearFilter(){stuFilter=''},
+previewImport(){const dg=rawVal('impGroup');
+ importPrev=parseImport(rawVal('impText'),dg===''?null:+dg);
+ msg=importPrev.items.length?`پیش‌نمایش واردات آماده است: ${importPrev.items.length} ردیف.`:'ردیف معتبری برای واردات پیدا نشد؛ خطاها را ببینید.'},
+applyImport(){applyImport()},
+cancelImport(){importPrev=null},
+addStu(){const name=norm(rawVal('mn'));let no=val('mno').replace(/[^\d]/g,'');
+ if(!name)return msg='نام دانش‌آموز را وارد کنید.';
+ if(!no)no=String(Math.max(0,...S.students.map(s=>+s.no||0))+1);
+ if(S.students.some(s=>s.no==no))return msg=`شمارهٔ ${no} قبلاً ثبت شده است.`;
+ const lh=document.getElementById('mlh').checked;
+ S.students.push({id:'n'+no,name,no,g:+rawVal('mg2'),lh,in:true});
+ if(lh&&!S.lhn.includes(+no))S.lhn.push(+no);
+ S.result=null;S.pend=null;msg=`«${name}» با شمارهٔ ${no} اضافه شد.`},
+delStu(id){const s=stu(id);S.students=S.students.filter(x=>x.id!=id);
+ delete S.locks[id];delete S.assign[id];S.result=null;S.pend=null;
+ msg=s?`«${dispName(s)}» حذف شد.`:''},
+addRoom(){const caps=[...document.querySelectorAll('.nc')].map(i=>+fa(i.value));
+ if(!val('rn')||!caps.length||caps.some(v=>!(Number.isInteger(v)&&v>=0&&v<=100))||!caps.some(v=>v))return msg='نام فضا و ظرفیت ستون‌ها را درست وارد کنید.';
+ addRoom(val('rn'),caps);msg='فضا اضافه شد.'},
+delRoom(id){S.rooms=S.rooms.filter(r=>r.id!=id);
+ for(const [sid,l] of Object.entries(S.locks))if(l.roomId==id)delete S.locks[sid];
+ S.result=null;msg='فضا و قفل‌هایش حذف شد.'},
+delRange(id){const x=S.ranges.find(r=>r.id==id);
+ const gone=S.students.filter(s=>+s.no>=x.a&&+s.no<=x.b&&String(s.name)===String(s.no));
+ gone.forEach(s=>{delete S.locks[s.id];delete S.assign[s.id]});
+ S.students=S.students.filter(s=>!gone.includes(s));
+ S.ranges=S.ranges.filter(r=>r!=x);S.result=null;
+ msg='بازه حذف شد؛ دانش‌آموزان دارای نام واقعی حذف نشدند.'},
+lhn(){const n=+val('ln');if(!(n>0))return;
+ S.lhn=S.lhn.includes(n)?S.lhn.filter(v=>v!=n):[...S.lhn,n];
+ const t=S.students.find(s=>+s.no==n);if(t)t.lh=S.lhn.includes(n);S.result=null},
+cell(id){const [rid,k]=id.split('|'),r=room(rid);
+ if(r.off[k])delete r.off[k];else if(r.left[k]){delete r.left[k];r.off[k]=1}else r.left[k]=1;
+ S.result=null},
+range(){const a=+val('ba'),b=+val('bb'),g=+val('bg');
+ if(!(a>0&&b>=a&&b-a<2000))return msg='بازه نادرست است.';
+ if(S.ranges.some(r=>a<=r.b&&b>=r.a))return msg='این بازه با بازهٔ دیگری هم‌پوشانی دارد.';
+ S.ranges.push({id:uid(),g,a,b});for(let i=a;i<=b;i++)addNo(i,g);S.result=null;msg='بازه اضافه شد.'},
+dist:distribute,gen:generate,cancel(){S.pend=null},
+ok(){const P=S.pend;if(!P)return;S.assign=P.assign;
+ S.result={maps:P.maps,seed:'—',mode:'order',at:new Date().toLocaleString('fa-IR')};
+ S.mode='col';S.pend=null;S.final=false;
+ msg='تأیید شد. چیدمان مرتب در «نقشهٔ صندلی» است؛ حالا می‌توانید شافل ستونی کنید.'},
+bulk(){const r=room(val('mr')),g=+val('mg');if(!r)return msg='فضا را انتخاب کنید.';
+ const mv=eligible().filter(s=>s.g==g&&!lockOf(s.id));
+ const lockedCount=eligible().filter(s=>s.g==g&&lockOf(s.id)).length;
+ if(inRoom(r).filter(s=>!mv.includes(s)).length+mv.length>keys(r).length)return msg='ظرفیت فضای انتخاب‌شده کافی نیست.';
+ mv.forEach(s=>S.assign[s.id]=r.id);S.result=null;
+ msg='گروه منتقل شد.'+(lockedCount?` ${lockedCount} نفر قفل‌شده منتقل نشدند.`:'')},
+seat(id){S.final=false;highlight=null;if(!pick){pick=id;return}
+ if(pick==id){pick=null;return}
+ const [a,ka]=pick.split('|'),[b,kb]=id.split('|'),M=S.result.maps;
+ const x=a=='out'?ka:M[a][ka],y=b=='out'?kb:M[b][kb];
+ if((x&&lockOf(x))||(y&&lockOf(y))){msg='نفر قفل‌شده قابل جابه‌جایی نیست؛ اول قفلش را باز کنید.';pick=null;return}
+ const put=(r,k,v)=>{if(r=='out')return;if(room(r).off[k])return;v?(M[r][k]=v,S.assign[v]=r):delete M[r][k]};
+ if(!(a!='out'&&room(a).off[ka])&&!(b!='out'&&room(b).off[kb])){put(a,ka,y);put(b,kb,x)}
+ pick=null},
+toggleLock(){if(!pick||pick.startsWith('out|'))return msg='اول صندلی دانش‌آموز را در نقشه لمس کنید.';
+ const [rid,k]=pick.split('|'),id=S.result.maps[rid]?.[k];
+ if(!id)return msg='این صندلی خالی است؛ صندلی یک دانش‌آموز را انتخاب کنید.';
+ const s=stu(id);
+ if(lockOf(id)){delete S.locks[id];msg=`قفل «${dispName(s)}» باز شد.`}
+ else{S.locks[id]={roomId:rid,key:k};S.assign[id]=rid;
+  msg=`«${dispName(s)}» روی صندلی ${seatNo(room(rid),k)} فضای «${room(rid).name}» قفل شد و در توزیع و شافل جابه‌جا نمی‌شود.`}},
+unlock(id){const s=stu(id);delete S.locks[id];
+ msg=s?`قفل «${dispName(s)}» باز شد.`:''},
+clear(){if(!pick)return;const [r,k]=pick.split('|');
+ if(r!='out'){const id=S.result.maps[r][k];
+  if(id&&lockOf(id)){msg='نفر قفل‌شده را نمی‌شود از صندلی برداشت؛ اول قفلش را باز کنید.';pick=null;return}
+  delete S.result.maps[r][k]}
+ pick=null;S.final=false},
+final(){S.final=true;
+ if(S.result)S.prevNeighbors=[...neighborPairs(S.result.maps)];
+ msg='چیدمان ثبت نهایی و ذخیره شد؛ همسایه‌هایش برای تولید یا آزمون بعدی نگه داشته شدند تا تکرار نشوند.'},
+demo(){const names=['علی رضایی','سارا محمدی','امیر حسینی','زهرا کریمی','محمد احمدی','فاطمه موسوی','رضا صادقی','مریم نجفی','حسین مرادی','نگار قاسمی','کیان رستمی','هستی ابراهیمی','پارسا شریفی','آوا حیدری','سینا عزیزی','ترانه جلالی','بردیا نادری','درسا فرهادی','آرش کاظمی','یاسمین رحیمی','مانی سلیمانی','نیلوفر اکبری','رادین محمدی','سحر طاهری','ایلیا باقری','مهسا زارعی','سامان خلیلی','رویا اسدی','پویا جعفری','الهام رضایی'];
+ S.pend=null;S.skip={};S.students=[];S.rooms=[];S.ranges=[];S.lhn=[];S.result=null;S.assign={};S.locks={};S.prevNeighbors=[];S.final=false;
+ [[0,1,10],[1,11,20],[3,21,30]].forEach(([g,a,b])=>{S.ranges.push({id:uid(),g,a,b});
+  for(let i=a;i<=b;i++)addNo(i,g,names[i-1])});
+ addRoom('فضای A',[7,7,7,7,7,7]);distribute();
+ msg='دادهٔ نمونه با اسامی آماده است؛ به «دانش‌آموزها و شافل» بروید و پیش‌نمایش توزیع را تأیید کنید.'},
+html:()=>exportIt('html'),pdf:()=>exportIt('pdf'),
+csv(){const rows=[['نام','شماره','گروه','چپ‌دست'],
+  ...eligible().map(s=>[dispName(s),s.no,G[s.g],s.lh?'بله':''])];
+ const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+ deliver('students.csv',new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ msg='فهرست دانش‌آموزها (CSV) آماده شد.'},
+backup(){deliver('exam-seating-backup.json',
+  new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}));
+ msg='پشتیبان همهٔ آزمون‌ها (JSON) آماده شد.'},
+applyBackup(){if(!backupPrev)return;
+ DB=backupPrev;DB.exams=DB.exams.map(normalizeExam);
+ if(!DB.exams.some(e=>e.id==DB.activeId))DB.activeId=DB.exams[0].id;
+ S=DB.exams.find(e=>e.id==DB.activeId);backupPrev=null;cur=null;pick=null;tab='overview';
+ msg='پشتیبان بازیابی شد.'},
+cancelBackup(){backupPrev=null}};
+
+const picked=()=>{const id=val('er');return S.rooms.filter(r=>S.result.maps[r.id]&&(!id||r.id==id))};
+const meta=r=>`${S.exam} | ${S.date} | ${r.name} | ${MODE[S.result.mode]} | تولید: ${S.result.at}`;
+const rowsOf=r=>keys(r).map(k=>{const s=stu(S.result.maps[r.id][k]);
+ return[seatNo(r,k),s?s.no:'خالی',s?dispName(s):'',s?G[s.g]:'']});
+async function deliver(filename,data){
+ const d=window.claude?.use?await window.claude.use('downloads'):null;
+ if(d)return d.save({filename,data});
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function buildHtml(rs){
+ return `<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>${esc(S.exam)}</title><style>body{font-family:Vazirmatn,Tahoma}table{border-collapse:collapse;width:100%;margin-bottom:16px}td,th{border:1px solid #ddd;padding:3px;text-align:center;font-size:12px}section{page-break-after:always}.board{text-align:center;background:#14532d;color:#fff;border-radius:8px;padding:5px;margin:8px auto;width:60%;font-weight:700}.c{position:relative;width:86px;height:96px;margin:auto;color:#000}.c svg{position:absolute;inset:0;width:100%;height:100%}.c span{position:relative;display:block;font-size:10px;line-height:1.4;padding-top:5px}</style>`+rs.map(r=>{let h=`<section><h3>${esc(meta(r))}</h3><p>ظرفیت: ${keys(r).length} | اشغال: ${Object.keys(S.result.maps[r.id]).length}</p><div class="board">▭ تخته / جلوی کلاس</div><table>`;
+  for(let y=0;y<r.rows;y++){h+='<tr>';for(let x=0;x<r.cols;x++){const k=y+','+x,s=stu(S.result.maps[r.id][k]);
+   const locked=s&&lockOf(s.id)&&lockOf(s.id).roomId==r.id&&lockOf(s.id).key==k;
+   h+=y>=r.caps[x]?'<td style="border:0">':r.off[k]?'<td style="background:#ccc">✕':
+   `<td><div class="c">${chair(`fill="${s?COL[s.g]:'#fff'}" stroke="${r.left[k]?'#d99000':'#333'}" stroke-width="${r.left[k]?7:2.5}"`)}<span>${locked?'🔒 ':''}${s?`<b>${esc(dispName(s))}</b><br><b>${esc(s.no)}</b><br>${G[s.g]}<br>`:'خالی<br>'}ص ${seatNo(r,k)}${r.left[k]?' چپ':''}</span></div>`}
+   h+='</tr>'}
+  return h+'</table><table><tr><th>صندلی<th>شماره<th>نام<th>گروه</tr>'+rowsOf(r).map(a=>'<tr>'+a.map(v=>'<td>'+esc(v)).join('')+'</tr>').join('')+'</table></section>'}).join('')}
+// pages are drawn on canvas so Persian shaping stays correct in the PDF
+function buildPdf(rs){
+ const pdf=new jspdf.jsPDF({orientation:'l',unit:'px',format:[1120,790],hotfixes:['px_scaling']});let first=true;
+ const page=draw=>{const c=document.createElement('canvas');c.width=1120;c.height=790;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,1120,790);x.direction='rtl';x.textAlign='center';x.fillStyle='#000';draw(x);
+  if(!first)pdf.addPage([1120,790],'l');first=false;pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,1120,790)};
+ for(const r of rs){
+  page(x=>{x.font='bold 18px Vazirmatn,Tahoma';x.fillText(meta(r),560,30);
+   x.fillStyle='#14532d';x.beginPath();x.roundRect(360,40,400,26,8);x.fill();
+   x.fillStyle='#fff';x.font='bold 15px Vazirmatn,Tahoma';x.fillText('▭ تخته / جلوی کلاس',560,58);x.fillStyle='#000';
+   const w=Math.min(150,1080/r.cols),h=Math.min(86,680/r.rows);x.font=Math.max(6,Math.min(13,w/9,h/5.4))+'px Vazirmatn,Tahoma';
+   for(let y=0;y<r.rows;y++)for(let i=0;i<r.cols;i++){const k=y+','+i,px=1100-(i+1)*w,py=78+y*h,s=stu(S.result.maps[r.id][k]);if(y>=r.caps[i])continue;
+    if(r.off[k]){x.fillStyle='#ddd';x.fillRect(px,py,w,h);x.fillStyle='#000';continue}
+    const cw=Math.min(w-6,h*1.1),cx=px+(w-cw)/2;x.fillStyle=s?COL[s.g]:'#fff';x.strokeStyle=r.left[k]?'#d99000':'#333';x.lineWidth=r.left[k]?3:1;
+    for(const [a,b,c,d,e] of CH){x.beginPath();x.roundRect(cx+a*cw/100,py+b*h/100,c*cw/100,d*h/100,e*Math.min(cw,h)/100);x.fill();x.stroke()}x.fillStyle='#000';
+    const locked=s&&lockOf(s.id)&&lockOf(s.id).roomId==r.id&&lockOf(s.id).key==k;
+    [(locked?'🔒 ':'')+seatNo(r,k)+(r.left[k]?' (چپ)':''),s?dispName(s):'خالی',s?s.no:'',s?G[s.g]:'']
+     .forEach((t,j)=>x.fillText(t,px+w/2,py+h*(j+1)/5.6,cw*.78))}});
+  const all=rowsOf(r);
+  for(let i=0;i<all.length;i+=30)page(x=>{x.font='15px Vazirmatn,Tahoma';x.fillText('فهرست صندلی‌ها — '+meta(r)+' | ظرفیت '+all.length,560,30);
+   [['صندلی','شماره','نام','گروه'],...all.slice(i,i+30)].forEach((a,j)=>a.forEach((t,c)=>x.fillText(t,[980,820,520,180][c],62+j*23,300)))})}
+ return pdf.output('blob')}
+async function exportIt(t){
+ try{if(t=='pdf'&&!(window.jspdf&&jspdf.jsPDF)){
+   msg='کتابخانهٔ PDF (jsPDF) بارگذاری نشده است؛ احتمالاً اینترنت قطع است. خروجی HTML بگیرید یا با اینترنت دوباره تلاش کنید.';
+   return render()}
+  const rs=picked();await document.fonts.ready;
+  await deliver('seating.'+t,t=='html'?new Blob([buildHtml(rs)],{type:'text/html'}):buildPdf(rs));
+  msg='خروجی آماده شد.'}
+ catch(e){msg='خروجی ذخیره نشد: '+(e.message||e.code)}
+ render()}
+
+document.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+ const a=b.dataset.a,id=b.dataset.id;
+ const needArm=a.startsWith('del')||a=='applyBackup'||(a=='demo'&&S.rooms.length);
+ if(needArm&&armed!=a+(id||'')){armed=a+(id||'');return render()}
+ armed='';if(a!='final')msg='';
+ if(['cell','range','lhn','delRange','delRoom','bulk','addRoom','addStu','delStu','applyImport'].includes(a))S.pend=null;
+ if(a=='html'||a=='pdf')return A[a]();
+ if(A[a])A[a](id);render()};
+document.onchange=async e=>{const t=e.target;
+ if(t.id=='impFile'&&t.files&&t.files[0]){const text=await t.files[0].text();
+  const ta=document.getElementById('impText');if(ta)ta.value=text;
+  msg='فایل خوانده شد؛ «پیش‌نمایش واردات» را بزنید.';return render()}
+ if(t.id=='backupFile'&&t.files&&t.files[0]){try{
+   const data=JSON.parse(await t.files[0].text());
+   if(!data||!Array.isArray(data.exams)||!data.exams.length)throw new Error('ساختار پشتیبان درست نیست');
+   backupPrev=Object.assign({version:3,settings:DB.settings},data);
+   msg='پشتیبان خوانده شد؛ پیش‌نمایشش را ببینید و در صورت تأیید بازیابی کنید.'}
+  catch(err){backupPrev=null;msg='فایل پشتیبان خوانده نشد: '+err.message}
+  return render()}
+ const c=t.dataset.c,id=t.dataset.id,v=t.type=='checkbox'?t.checked:t.value;
+ if(!c)return;msg='';if(['cap','use','as'].includes(c))S.pend=null;
+ if(c=='examSwitch')switchTo(v);
+ else if(c=='exam'||c=='date'||c=='mode')S[c]=v;
+ else if(c=='avoid')S.avoidRepeat=v;
+ else if(c=='sname'){const s=stu(id);if(s)s.name=norm(v)||s.no}
+ else if(c=='sgroup'){const s=stu(id);if(s){s.g=+v;S.result=null}}
+ else if(c=='slh'){const s=stu(id);if(s){s.lh=v;
+   S.lhn=v?[...new Set([...S.lhn,+s.no])]:S.lhn.filter(n=>n!=+s.no);S.result=null}}
+ else if(c=='cap'){const [rid,x]=id.split('|'),r=room(rid),n=+fa(v);
+  if(Number.isInteger(n)&&n>=0&&n<=100){r.caps[x]=n;r.rows=Math.max(...r.caps);S.result=null}}
+ else if(c=='row'){const [rid,y]=id.split('|');S.skip=S.skip||{};
+  const set=new Set(S.skip[rid]);v?set.delete(+y):set.add(+y);S.skip[rid]=[...set]}
+ else if(c=='use'){room(id).use=v;S.result=null}
+ else if(c=='as'){const r=room(v);
+  if(lockOf(id))msg='دانش‌آموز قفل‌شده قابل انتقال نیست؛ اول قفلش را باز کنید.';
+  else if(r&&inRoom(r).length>=keys(r).length)msg='ظرفیت فضای انتخاب‌شده کافی نیست.';
+  else{S.assign[id]=v;S.result=null}}
+ setTimeout(render,200)};
+document.oninput=e=>{if(e.target.id!='rc')return;
+ const n=Math.min(30,+fa(e.target.value)||0),old=[...document.querySelectorAll('.nc')].map(i=>i.value);
+ document.getElementById('caps').innerHTML=capInputs(n,old)};
+render();
+</script></body></html>
